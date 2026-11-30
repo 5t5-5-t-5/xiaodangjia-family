@@ -84,7 +84,7 @@ ol li::before{content:counter(q);position:absolute;left:0;top:11px;width:26px;he
 ⑤ 纸笔题可以点“打印今天的纸面题”打出来，没有打印机就照着抄在草稿纸上。<br>
 ⑥ 故事可以随口加油添醋，数字别改。答对了说一句具体的话就好，比如“你一眼就看出来了”。</div></details>
 <article id="art"></article>
-<p class="foot">3 → 10 每天一个数，然后是凑十、进位（20 以内进位加法）、退位（20 以内退位减法）、百①（数到 100）、百②（比大小、百数表）、百③④⑤（100 以内加减）</p>
+<p class="foot">3 → 10 每天一个数，然后是凑十、进位（20 以内进位加法）、退位（20 以内退位减法）、百①（数到 100）、百②（比大小、百数表）、百③④⑤（100 以内加减）。“分合”是补练：6、7、8、9 的分合说不全时用</p>
 </div>
 <div id="sheet"></div>
 <script>
@@ -101,7 +101,7 @@ const GUEST={
  8:{name:"吕布",u:"个",t:"吕布兵",rid:["他的头上插着两根长长的羽毛，一走路就晃来晃去。","他骑着一匹红红的马，叫赤兔马，跑得比风还快。","他太厉害了，刘备、关羽、张飞三个人一起上，才打得过他。"]},
  9:{name:"三角龙",u:"只",t:"三角龙",rid:["它是吃草的恐龙，可是谁也不敢惹它。","脖子后面有一块大大的骨头盾牌，像戴了一个大围脖。","它的头上长着角，一只、两只、三只——名字就是这么来的。"]},
  10:{name:"大王乌贼",u:"条",t:"腿",rid:["它住在很深很深的海底，那里一点光都没有。","它的眼睛比篮球还大，是世界上眼睛最大的动物。","它有好多条长长的腿，上面全是吸盘。到底有几条？今天就要算一算。"],legs:true}};
-const NS=[3,4,5,6,7,8,9,10,"凑十","进位","退位","百①","百②","百③","百④","百⑤"];
+const NS=[3,4,5,6,7,8,9,10,"凑十","进位","退位","百①","百②","百③","百④","百⑤","分合"];
 /* 我方英雄：孩子选谁出战，题目里就用谁 */
 const HERO={刘备:"双股剑一挥",关羽:"青龙刀一扫",张飞:"丈八蛇矛一挺，大吼一声",哥斯拉:"尾巴一甩",贝吉塔:"扔出一个能量球",擎天柱:"变成大卡车冲过去",大黄蜂:"举起手炮轰的一声",悟空:"一个筋斗翻过去"};
 const HN=Object.keys(HERO);
@@ -125,6 +125,7 @@ function page(n){
   if(n==="百③")return pageB3();
   if(n==="百④")return pageB4();
   if(n==="百⑤")return pageB5();
+  if(n==="分合")return pageFH();
   const i=n-3,G=GUEST[n],u=G.u,t=G.t,H=pick[n]||"关羽",atk=HERO[H],nx=GUEST[n+1];
   const half=Math.floor(n/2);
   let h=`<h2>第 ${i+1} 篇　·　数字 ${n}</h2><div class="meta">今天来的是谁？先别看下面，从猜谜开始。</div>`;
@@ -213,6 +214,7 @@ function sheet(n){
   if(n==="百③")return sheetB3();
   if(n==="百④")return sheetB4();
   if(n==="百⑤")return sheetB5();
+  if(n==="分合")return sheetFH();
   const G=GUEST[n],half=Math.floor(n/2),eqs=paperEqs(n),L=[];for(let a=0;a<=n;a++)L.push(a);const Rs=shuf(L.map(a=>n-a),n*7+3);
   const tree=a=>`<svg width="130" height="110" viewBox="0 0 130 110"><rect x="45" y="4" width="40" height="34" rx="6" fill="none" stroke="#000" stroke-width="2"/><text x="65" y="30" font-size="24" text-anchor="middle">${n}</text><path d="M55 38 L30 66 M75 38 L100 66" stroke="#000" stroke-width="2"/><rect x="10" y="66" width="40" height="34" rx="6" fill="none" stroke="#000" stroke-width="2"/><rect x="80" y="66" width="40" height="34" rx="6" fill="none" stroke="#000" stroke-width="2"/><text x="30" y="92" font-size="24" text-anchor="middle">${a}</text></svg>`;
   const cells=f=>`<div class="cells">${Array.from({length:n},(_,k)=>`<i class="${k<f?"on":""}"></i>`).join("")}</div>`;
@@ -699,11 +701,91 @@ function pageB5(){
 const SB5=[[53,28],[71,35],[40,16],[82,47],[64,39],[90,54]];
 function paperB5(){return [[`42 − 7 = `,35],[`31 − 5 = `,26],[`60 − 4 = `,56],[`75 − 9 = `,66],[`86 − 30 = `,56],[`52 − 18 = `,34],[`70 − 25 = `,45],[`(　) − 8 = 47`,55]]}
 function sheetB5(){return sheetHead("退位减法 · 打跑沧龙")+eqGrid(paperB5(),"一、口算")+`<div class="avoid"><h2>二、列竖式计算</h2>${shuSheet(SB5.map(([a,b])=>[a,b,"-"]))}</div>`}
+/* ===== 分合补练：6、7、8、9 的分合说不全时用。一个数玩 2～3 天，6→7→8→9 ===== */
+const FH={name:"格陵兰睡鲨",rid:["它住在北边冰冷冰冷的大海里，海面上漂着大冰块。","它游得特别特别慢，慢得像一边游一边睡觉。","它能活好几百岁，比爷爷的爷爷的爷爷还要老。"]};
+function fhPairs(m){const o=[];for(let a=1;a<m;a++)o.push([a,m-a]);return o}
+function pageFH(){
+  const n="分合",m=[6,7,8,9].includes(ST.get("fh",6))?ST.get("fh",6):6,H=pick[n]||"张飞",half=Math.floor(m/2);
+  let h=`<h2>补练　·　${m} 的分合</h2><div class="meta">分合说不全，不是没记住，是想到哪说到哪。今天教他按顺序说，再玩藏豆子。</div>`+redoBlock(n);
+  h+=`<p class="say">今天练哪个数？</p><div class="heroes">${[6,7,8,9].map(x=>`<button data-fh="${x}" class="${x===m?"on":""}">${x}</button>`).join("")}</div>
+  <p class="tip">一个数玩 2～3 天，顺序 6 → 7 → 8 → 9。他能不摸豆子把 ${m} 的分法按顺序说全了，再点下一个数。</p>`;
+
+  /* 零 猜谜 */
+  h+=riddle(FH,"报告！北边的冰海里游来一个慢吞吞的家伙！","猜不出来就提示：“它是一种鲨鱼。”");
+  h+=`<p class="say">你说：“它游得慢，可是嘴里叼着 ${m} 条鱼，谁也抢不走。我们今天要把 ${m} 条鱼分得清清楚楚！”</p>`;
+  h+=heroBtns(H,`格陵兰睡鲨叼着 ${m} 条鱼，`);
+
+  /* 一 筷子往右挪 */
+  h+=`<h3>一、筷子往右挪<span class="k bean">豆子</span><small>教他按顺序说</small></h3>
+  <p class="say">你说：“我们把 ${m} 条鱼排成一排，中间放一根筷子当墙。墙左边几条、右边几条？”</p>
+  <p class="tip">${m} 颗豆子摆成一排，筷子先放在第 1 颗后面。每问一题，筷子往右挪一格，让他自己挪。</p><ol>`;
+  fhPairs(m).forEach(([a,b])=>h+=li(n,`${"●".repeat(a)} | ${"●".repeat(b)}　${m} 颗，左边 ${a}，右边几？`,b));
+  h+=`</ol><p class="say">你问：“筷子每往右挪一格，左边怎么样？右边怎么样？”<span class="a">（左边多一个，右边少一个）</span></p>
+  <p class="say">你说：“你看，说到 ${half} 和 ${m-half} 以后，后面的就是前面的倒过来！”</p><ol>`;
+  h+=li(n,`${m} 可以分成几和几？从 1 和 ${m-1} 开始，按顺序全说出来。`,fhPairs(m).map(([a,b])=>`${a} 和 ${b}`).join("、"));
+  h+=li(n,`${m} 一共有几种分法？（不算 0）`,`${m-1} 种`);
+  h+=`</ol><p class="tip">他漏了，别直接说，问他“筷子再往右挪一格是几和几？”。只要记住前一半，后一半倒过来就有了。</p>`;
+
+  /* 二 藏豆子 */
+  const hides=shuf(fhPairs(m).map(p=>p[0]),m*11+5);
+  h+=`<h3>二、藏豆子<span class="k bean">豆子</span><small>最管用的游戏</small></h3>
+  <p class="say">你说：“${H}把 ${m} 颗豆子藏进两只手里。我伸出一只手给你看，你猜另一只手里藏了几颗！”</p>
+  <p class="tip">你背着手把 ${m} 颗豆子分到两只手里，伸出一只张开给他看。猜完打开另一只手对答案。做完下面几题，换他藏、你猜，你偶尔故意猜错让他纠正。</p><ol>`;
+  hides.forEach(a=>h+=li(n,`${m} 颗豆子，这只手有 ${a} 颗，另一只手藏了几颗？`,m-a));
+  h+=li(n,`${m} 颗豆子，一只手是空的（0 颗），另一只手几颗？`,m);
+  h+=`</ol>`;
+
+  /* 三 借 5 来想 */
+  h+=`<h3>三、借 5 来想<span class="k">口头</span><span class="k bean">豆子</span><small>一只手是 5</small></h3>
+  <p class="say">你说：“伸出一只手，是 5 根手指。${m} 就是一只手再加几根？”</p>
+  <p class="tip">豆子 5 个一排摆好，第二排放剩下的：${dots(m)}　也可以让他伸手指比。</p><ol>`;
+  h+=li(n,`${m} 是 5 和几？`,m-5);
+  h+=li(n,`5 和 ${m-5}，左边拿一个给右边，变成几和几？`,`4 和 ${m-4}`);
+  h+=li(n,`4 和 ${m-4}，再拿一个给右边，变成几和几？`,`3 和 ${m-3}`);
+  h+=li(n,`反过来：5 和 ${m-5}，右边拿一个给左边，变成几和几？`,`6 和 ${m-6}`);
+  h+=`</ol><p class="tip">从“5 和几”出发往两边推，比从头想快。${m===6?"6 的右边拿一个给左边就是 6 和 0，也对。":""}</p>`;
+
+  /* 四 生活里顺手问 */
+  h+=`<h3>四、生活里顺手问<span class="k">口头</span><small>吃饭、上楼时问一句</small></h3><ol>`;
+  h+=li(n,`${m} 个饺子，你吃了 ${half} 个，还剩几个？`,m-half);
+  h+=li(n,`一共 ${m} 级台阶，走了 ${m-3} 级，还差几级？`,3);
+  h+=li(n,`${m} 块积木，你搭了 ${m-2} 块，还有几块没搭？`,2);
+  h+=`</ol><p class="tip">不用一次问完，今天随时想起来问一句就行。</p>`;
+
+  /* 五 纸上的题 */
+  const eqs=paperFH(m);
+  h+=`<h3>五、纸上的题<span class="k pen">纸笔</span><small>把分法写全 · 算式</small></h3><button class="btn" id="print">打印今天的纸面题</button>
+  <p class="say"><b>把分法写全</b>：纸上写一列“${m} 可以分成 1 和 __”“${m} 可以分成 2 和 __”……让他按顺序填到 ${m-1}。</p>
+  <p class="tip">答案：${fhPairs(m).map(([a,b])=>`${a} 和 ${b}`).join("、")}</p>
+  <p class="say"><b>算式</b>（你写在纸上，他来填）：</p><ol>`;
+  eqs.forEach(([q,a])=>h+=li(n,`<span class="eq">${q}</span>`,a));
+  h+=`</ol>`;
+
+  /* 六 你来考我 */
+  h+=`<h3>六、你来考我<span class="k">口头</span></h3>
+  <p class="say">你说：“现在换你当队长。我来把 ${m} 的分法全说一遍，你听听我有没有漏掉。”</p>
+  <p class="say">你故意漏一个说：<span class="a">${fhPairs(m).filter(([a])=>a!==half).map(([a,b])=>`${a} 和 ${b}`).join("、")}</span></p>
+  <p class="tip">他抓到你漏了 ${half} 和 ${m-half}，就夸他“你比我说得还全”。然后换他藏豆子考你。</p>`;
+
+  h+=`<h3>今天记住了</h3><div class="sum">${m} 可以分成：${fhPairs(m).map(([a,b])=>`${a}和${b}`).join("、")}。<br>左边一个一个多，右边一个一个少；说到一半，倒过来就行。</div><p class="tip">一起念一遍。念完就结束，不要再加题。</p>`;
+  h+=`<div class="next">格陵兰睡鲨慢吞吞地游走了：“${m} 条鱼被你分得清清楚楚！${m<9?`下次我叼 ${m+1} 条来！`:"6、7、8、9 你全都会分了！"}”</div>`+finBtn(n);
+  return h;
+}
+function paperFH(m){return [[`1 + (　) = ${m}`,m-1],[`(　) + 2 = ${m}`,m-2],[`3 + (　) = ${m}`,m-3],[`(　) + 4 = ${m}`,m-4],[`${m} − 5 = `,m-5],[`${m} − (　) = 1`,m-1],[`${m-2} + 2 = `,m],[`${m} − 3 = `,m-3]]}
+function sheetFH(){
+  const m=[6,7,8,9].includes(ST.get("fh",6))?ST.get("fh",6):6;
+  const tree=a=>`<svg width="130" height="110" viewBox="0 0 130 110"><rect x="45" y="4" width="40" height="34" rx="6" fill="none" stroke="#000" stroke-width="2"/><text x="65" y="30" font-size="24" text-anchor="middle">${m}</text><path d="M55 38 L30 66 M75 38 L100 66" stroke="#000" stroke-width="2"/><rect x="10" y="66" width="40" height="34" rx="6" fill="none" stroke="#000" stroke-width="2"/><rect x="80" y="66" width="40" height="34" rx="6" fill="none" stroke="#000" stroke-width="2"/><text x="30" y="92" font-size="24" text-anchor="middle">${a}</text></svg>`;
+  return sheetHead(`${m} 的分合 · 打跑格陵兰睡鲨`)+
+  `<div class="avoid"><h2>一、按顺序把分法写全</h2>${fhPairs(m).map(([a])=>`<div class="row">${m} 可以分成 ${a} 和 ____</div>`).join("")}</div>`+
+  eqGrid(paperFH(m),"二、算式")+
+  `<div class="avoid"><h2>三、分合图</h2><div class="trees">${shuf(fhPairs(m).map(p=>p[0]),m*3+1).slice(0,4).map(tree).join("")}</div></div>`;
+}
 function render(){
   $("#days").innerHTML=NS.map(n=>`<button data-n="${n}" class="${n===cur?"on":""}${done[n]?" done":""}">${n}</button>`).join("");
   $("#art").innerHTML=page(cur);$("#sheet").innerHTML=sheet(cur);
 }
 document.addEventListener("click",e=>{
+  const fb=e.target.closest("button[data-fh]");if(fb){ST.set("fh",+fb.dataset.fh);const y=scrollY;render();scrollTo(0,y);return}
   const d=e.target.closest(".days button[data-n]");if(d){cur=isNaN(+d.dataset.n)?d.dataset.n:+d.dataset.n;ST.set("cur",cur);render();scrollTo(0,0);return}
   const hb=e.target.closest(".heroes button");if(hb){pick[cur]=hb.dataset.h;ST.set("hero",pick);const y=scrollY;render();scrollTo(0,y);return}
   const m=e.target.closest(".miss");if(m){const id=decodeURIComponent(m.dataset.id),k=miss.findIndex(x=>x.id===id);
